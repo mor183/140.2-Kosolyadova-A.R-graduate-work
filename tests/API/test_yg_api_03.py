@@ -8,7 +8,7 @@ from helpers.api_client import ApiClient
 
 @pytest.mark.parametrize(
     "project_title",
-    ["LAT", "CYR", "QA-2026"],
+    ["LAT", "КИР", "QA-2026"],
     indirect=True,
     ids=["латиница", "кириллица", "префикс-дата"]
 )

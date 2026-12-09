@@ -1,0 +1,22 @@
+# --- секреты ---
+.env
+
+# --- виртуальное окружение ---
+.venv/
+venv/
+
+# --- артефакты тестов ---
+*_debug.png
+allure-results/
+allure-report/
+
+# --- кэши инструментов ---
+__pycache__/
+.pytest_cache/
+
+# --- служебные папки и файлы IDE ---
+.vscode/
+
+# --- прочее ---
+*.pyc
+.DS_Store

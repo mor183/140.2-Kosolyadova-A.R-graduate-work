@@ -8,7 +8,7 @@ import allure
 import pytest
 from playwright.sync_api import Locator, Page, TimeoutError as PlaywrightTimeoutError, expect
 
-from helpers.api_client import ApiClient
+from helpers.api_client import ApiClient, delete_project
 
 DEBUG_SHOT = Path(__file__).parent / "ui02_debug.png"
 
@@ -182,7 +182,7 @@ def created_project(
     with allure.step("Постусловие: удаление проектов, созданных за тест"):
         for item in _list_projects(session):
             if item.get("id") not in before:
-                session.delete(f"{session.base_url}/projects/{item['id']}")
+                delete_project(session, item["id"])
 
 
 @allure.feature("UI: проекты")

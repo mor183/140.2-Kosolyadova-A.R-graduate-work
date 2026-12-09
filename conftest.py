@@ -15,7 +15,7 @@ from playwright.sync_api import (
 from dotenv import load_dotenv
 
 import helpers.ui as H
-from helpers.api_client import ApiClient
+from helpers.api_client import ApiClient, delete_project
 from helpers.ui import ID_ERROR_TEXT
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -66,6 +66,13 @@ def session() -> Iterator[ApiClient]:
     s.base_url = BASE_URL
     yield s
 
+def delete_project(session: ApiClient, project_id: str) -> None:
+    """Удаляет проект. У YouGile нет DELETE — удаление это PUT с {"deleted": true}."""
+    resp = session.put(f"{BASE_URL}/projects/{project_id}", json={"deleted": True})
+    assert resp.status_code in (200, 201), (
+        f"Не удалось удалить проект {project_id}: {resp.status_code} {resp.text}"
+    )
+
 # ---------- Фикстуры проектов (API) ----------
 
 @pytest.fixture
@@ -84,7 +91,7 @@ def project(session: ApiClient, project_title: str) -> Iterator[dict[str, Any]]:
 
     yield project_data
 
-    session.delete(f"{BASE_URL}/projects/{project_id}")
+    delete_project(session, project_id)
 
 # ---------- UI-фикстуры ----------
 
@@ -142,7 +149,7 @@ def project_cleaner(session: ApiClient) -> Iterator[list[str]]:
     yield created
     for item in H.list_projects(session):
         if item.get("id") not in before:
-            session.delete(f"{BASE_URL}/projects/{item['id']}")
+         delete_project(session, item["id"])
 
 @pytest.fixture
 def create_project(
